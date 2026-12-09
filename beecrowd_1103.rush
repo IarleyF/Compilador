@@ -6,13 +6,11 @@ INICIO
    Condicao de parada: 0 0 0 0
    ========================================================== */
 
-string titulo
 int h1, m1, h2, m2
 int inicio_min, fim_min, minutos_dormidos
 int ativo
 
-titulo = "=== Beecrowd 1103: Alarme Despertador ==="
-imprima(titulo)
+imprima("=== Beecrowd 1103: Alarme Despertador ===")
 imprima("Digite H1, M1, H2 e M2 (ou 0 0 0 0 para encerrar):")
 
 ativo = 1

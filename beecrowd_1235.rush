@@ -7,14 +7,12 @@ INICIO
    2) A metade direita:  de (tam - 1)   ate (tam/2)
    ========================================================== */
 
-string titulo
 int entrada[100]
 int decodificado[100]
 int n, caso, tam, meio
 int i, j, k
 
-titulo = "=== Beecrowd 1235: De Dentro para Fora ==="
-imprima(titulo)
+imprima("=== Beecrowd 1103: Alarme Despertador ===")
 imprima("Digite a quantidade de casos de teste (N):")
 leia(n)
 
