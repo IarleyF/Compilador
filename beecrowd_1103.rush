@@ -1,0 +1,50 @@
+INICIO
+/* ==========================================================
+   Beecrowd 1103 - Alarme Despertador
+   Linguagem: Rush (.rush)
+   Calcula os minutos de sono entre H1:M1 e H2:M2.
+   Condicao de parada: 0 0 0 0
+   ========================================================== */
+
+string titulo
+int h1, m1, h2, m2
+int inicio_min, fim_min, minutos_dormidos
+int ativo
+
+titulo = "=== Beecrowd 1103: Alarme Despertador ==="
+imprima(titulo)
+imprima("Digite H1, M1, H2 e M2 (ou 0 0 0 0 para encerrar):")
+
+ativo = 1
+
+enquanto (ativo == 1) {
+    leia(h1)
+    leia(m1)
+    leia(h2)
+    leia(m2)
+
+    // Verifica condicao de parada oficial do problema
+    se (h1 == 0 e m1 == 0 e h2 == 0 e m2 == 0) {
+        ativo = 0
+        imprima("Execucao encerrada.")
+    } senao {
+        // Valida se os horarios estao dentro da faixa 00:00..23:59
+        se (h1 < 0 ou h1 > 23 ou m1 < 0 ou m1 > 59 ou h2 < 0 ou h2 > 23 ou m2 < 0 ou m2 > 59) {
+            imprima("Erro: Horario invalido! Use horas [0..23] e minutos [0..59].")
+        } senao {
+            // Converte os dois horarios para minutos totais desde 00:00
+            inicio_min = (h1 * 60) + m1
+            fim_min = (h2 * 60) + m2
+
+            // Se acordar no dia seguinte, soma 24h (1440 minutos)
+            se (fim_min <= inicio_min) {
+                minutos_dormidos = (1440 - inicio_min) + fim_min
+            } senao {
+                minutos_dormidos = fim_min - inicio_min
+            }
+
+            imprima("Minutos para dormir: ", minutos_dormidos)
+        }
+    }
+}
+FIM

@@ -1,0 +1,70 @@
+INICIO
+/* ==========================================================
+   Beecrowd 1235 - De Dentro para Fora (Inside Out)
+   Linguagem: Rush (.rush)
+   Desembaralha uma sequencia de tamanho par invertendo:
+   1) A metade esquerda: de (tam/2 - 1) ate 0
+   2) A metade direita:  de (tam - 1)   ate (tam/2)
+   ========================================================== */
+
+string titulo
+int entrada[100]
+int decodificado[100]
+int n, caso, tam, meio
+int i, j, k
+
+titulo = "=== Beecrowd 1235: De Dentro para Fora ==="
+imprima(titulo)
+imprima("Digite a quantidade de casos de teste (N):")
+leia(n)
+
+caso = 0
+
+enquanto (caso < n) {
+    imprima("Digite o tamanho PAR da sequencia (2 a 100):")
+    leia(tam)
+
+    meio = tam / 2
+
+    // Verifica se o tamanho e valido e par (sem usar operador %)
+    se (tam < 2 ou tam > 100 ou (meio * 2) != tam) {
+        imprima("Erro: O tamanho deve ser um numero PAR entre 2 e 100.")
+    } senao {
+        imprima("Digite os ", tam, " elementos da sequencia embaralhada:")
+        i = 0
+        enquanto (i < tam) {
+            leia(entrada[i])
+            i = i + 1
+        }
+
+        // Passo 1: Desembaralha a metade esquerda (do meio para o inicio)
+        k = 0
+        j = meio - 1
+        enquanto (j >= 0) {
+            decodificado[k] = entrada[j]
+            k = k + 1
+            j = j - 1
+        }
+
+        // Passo 2: Desembaralha a metade direita (do fim para o meio)
+        j = tam - 1
+        enquanto (j >= meio) {
+            decodificado[k] = entrada[j]
+            k = k + 1
+            j = j - 1
+        }
+
+        // Exibe o vetor decodificado na ordem original
+        imprima("Sequencia decodificada:")
+        i = 0
+        enquanto (i < tam) {
+            imprima("Posicao [", i, "]: ", decodificado[i])
+            i = i + 1
+        }
+    }
+
+    caso = caso + 1
+}
+
+imprima("Todos os casos foram processados.")
+FIM
