@@ -1,0 +1,19 @@
+INICIO
+string alunos[3]
+int i
+
+alunos[0] = "Ana Clara"
+imprima("Digite o nome do segundo aluno:")
+leia(alunos[1])
+alunos[2] = "Carlos Eduardo"
+
+i = 0
+enquanto (i < 3) {
+    imprima("Aluno [", i, "]: ", alunos[i])
+    i = i + 1
+}
+
+// Testes de protecao semantica:
+alunos[0] = 99
+alunos[4] = "Fora do limite"
+FIM

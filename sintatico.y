@@ -12,7 +12,7 @@
         NODE_VAR, NODE_ATRIB, NODE_ATRIB_STR, NODE_VALOR_VAR, NODE_LEIA,
         NODE_PRINT_TXT, NODE_PRINT_EXP, NODE_IMPRIMIR, NODE_IMPRIMIR_CALC,
         NODE_IF, NODE_WHILE, NODE_BLOCO, NODE_OR, NODE_AND, NODE_NOT,
-        NODE_DECL_VET, NODE_ATRIB_VET, NODE_VALOR_VET, NODE_LEIA_VET
+        NODE_DECL_VET, NODE_ATRIB_VET, NODE_VALOR_VET, NODE_LEIA_VET, NODE_ATRIB_VET_STR
     } NodeType;
 
     /* Estrutura base da AST */
@@ -58,10 +58,11 @@
         char nome[50];
         float valor;
         char str_val[256]; /* armazena o valor se tipo == 3 */
-        int tipo; /* 1 = int, 2 = float */
+        int tipo; /* 1 = int, 2 = float, 3 = string */
         int eh_vetor;
         int tamanho;
         float * vet_val;
+        char (*vet_str)[256]; /* armazena elementos se tipo == 3 */
     } Simbolo;
 
     typedef struct {
@@ -71,6 +72,7 @@
         int tamanho;
         Ast *indice;
         Ast *valor;
+        char txt[256];
     } VetorNode;
 
     Simbolo tabela[100];
@@ -86,6 +88,8 @@
         strcpy(tabela[total_simbolos].nome, nome);
         tabela[total_simbolos].valor = 0.0;
         tabela[total_simbolos].eh_vetor = 0;
+        tabela[total_simbolos].vet_val = NULL;
+        tabela[total_simbolos].vet_str = NULL;
         tabela[total_simbolos].tipo = tipo;
         total_simbolos++;
     }
@@ -187,6 +191,18 @@
     n->tamanho = tamanho;
     n->indice = indice;
     n->valor = valor;
+    return (Ast*)n;
+    }
+
+    Ast *newvetor_str(char *nome, Ast *indice, char *txt) {
+    VetorNode *n = (VetorNode*)malloc(sizeof(VetorNode));
+    n->nodetype = NODE_ATRIB_VET_STR;
+    strcpy(n->nome, nome);
+    n->tipo_vet = 3;
+    n->tamanho = 0;
+    n->indice = indice;
+    n->valor = NULL;
+    strcpy(n->txt, txt);
     return (Ast*)n;
     }
 
@@ -324,8 +340,18 @@
                         }
                     }
                 } else if (a->left->nodetype == NODE_VALOR_VET) {
+                    VetorNode *vn = (VetorNode*)a->left;
+                    pos = buscar_simbolo(vn->nome);
+                    if (pos != -1 && tabela[pos].eh_vetor && tabela[pos].tipo == 3) {
+                        int idx = (int)eval(vn->indice);
+                        if (idx < 0 || idx >= tabela[pos].tamanho) {
+                            printf("Erro Semantico: Indice %d fora dos limites do vetor '%s' [0..%d]!\n", idx, vn->nome, tabela[pos].tamanho - 1);
+                            return 0;
+                        }
+                        printf("%s", tabela[pos].vet_str[idx]);
+                        return 0;
+                    }
                     float v = eval(a->left);
-                    pos = buscar_simbolo(((VetorNode*)a->left)->nome);
                     if (pos != -1 && tabela[pos].tipo == 1) {
                         printf("%d", (int)v);
                         return 0;
@@ -375,10 +401,6 @@
 
             case NODE_DECL_VET: {
                 VetorNode *vn = (VetorNode*)a;
-                if (vn->tipo_vet == 3) {
-                    printf("Erro Semantico: Vetor de string nao suportado para '%s'!\n", vn->nome);
-                    return 0;
-                }
                 if (vn->tamanho <= 0) {
                     printf("Erro Semantico: Tamanho invalido para o vetor '%s'!\n", vn->nome);
                     return 0;
@@ -387,7 +409,11 @@
                 pos = buscar_simbolo(vn->nome);
                 tabela[pos].eh_vetor = 1;
                 tabela[pos].tamanho = vn->tamanho;
-                tabela[pos].vet_val = (float*)calloc(vn->tamanho, sizeof(float));
+                if (vn->tipo_vet == 3) {
+                    tabela[pos].vet_str = calloc(vn->tamanho, sizeof(*tabela[pos].vet_str));
+                } else {
+                    tabela[pos].vet_val = (float*)calloc(vn->tamanho, sizeof(float));
+                }
                 return 0;
             }
 
@@ -398,6 +424,8 @@
                 float val = eval(vn->valor);
                 if (pos == -1 || !tabela[pos].eh_vetor) {
                     printf("Erro Semantico: '%s' nao foi declarado como vetor!\n", vn->nome);
+                } else if (tabela[pos].tipo == 3) {
+                    printf("Erro Semantico: Nao e possivel atribuir numero ao vetor de string '%s'!\n", vn->nome);
                 } else if (idx < 0 || idx >= tabela[pos].tamanho) {
                     printf("Erro Semantico: Indice %d fora dos limites do vetor '%s' [0..%d]!\n", idx, vn->nome, tabela[pos].tamanho - 1);
                 } else {
@@ -406,12 +434,32 @@
                 return val;
             }
 
+            case NODE_ATRIB_VET_STR: {
+                VetorNode *vn = (VetorNode*)a;
+                pos = buscar_simbolo(vn->nome);
+                int idx = (int)eval(vn->indice);
+                if (pos == -1 || !tabela[pos].eh_vetor) {
+                    printf("Erro Semantico: '%s' nao foi declarado como vetor!\n", vn->nome);
+                } else if (tabela[pos].tipo != 3) {
+                    printf("Erro Semantico: Vetor '%s' nao e do tipo string!\n", vn->nome);
+                } else if (idx < 0 || idx >= tabela[pos].tamanho) {
+                    printf("Erro Semantico: Indice %d fora dos limites do vetor '%s' [0..%d]!\n", idx, vn->nome, tabela[pos].tamanho - 1);
+                } else {
+                    strcpy(tabela[pos].vet_str[idx], vn->txt);
+                }
+                return 0;
+            }
+
             case NODE_VALOR_VET: {
                 VetorNode *vn = (VetorNode*)a;
                 pos = buscar_simbolo(vn->nome);
                 int idx = (int)eval(vn->indice);
                 if (pos == -1 || !tabela[pos].eh_vetor) {
                     printf("Erro Semantico: '%s' nao foi declarado como vetor!\n", vn->nome);
+                    return 0;
+                }
+                if (tabela[pos].tipo == 3) {
+                    printf("Erro Semantico: Vetor de string '%s' nao pode ser usado em calculo!\n", vn->nome);
                     return 0;
                 }
                 if (idx < 0 || idx >= tabela[pos].tamanho) {
@@ -429,6 +477,8 @@
                     printf("Erro Semantico: '%s' nao foi declarado como vetor!\n", vn->nome);
                 } else if (idx < 0 || idx >= tabela[pos].tamanho) {
                     printf("Erro Semantico: Indice %d fora dos limites do vetor '%s' [0..%d]!\n", idx, vn->nome, tabela[pos].tamanho - 1);
+                } else if (tabela[pos].tipo == 3) {
+                    scanf(" %255[^\n]", tabela[pos].vet_str[idx]);
                 } else {
                     float entrada;
                     scanf("%f", &entrada);
@@ -513,6 +563,9 @@ cod: tipo lista_var {
      }
    | ENTRADA '(' VAR '[' E ']' ')' {
         $$ = newvetor(NODE_LEIA_VET, $3, 0, 0, $5, NULL);
+     }
+   | VAR '[' E ']' '=' TXT {
+        $$ = newvetor_str($1, $3, $6);
      }
    ;
 

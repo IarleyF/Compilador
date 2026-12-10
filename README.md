@@ -21,16 +21,33 @@ Compilador/Interpretador baseado em Árvore Sintática Abstrata (**AST**) desenv
 * `bison`
 * `gcc` (com suporte à biblioteca matemática `-lm`)
 
-### Compilação
+### Windows
 Utilizando o `makefile` incluso no projeto:
 ```bash
-make
+mingw32-make
 ```
 Ou manualmente via terminal:
 ```bash
 flex -i lexico.l
 bison -d sintatico.y
 gcc lex.yy.c sintatico.tab.c -o rush.exe -lm
+```
+
+### Linux
+
+```bash
+make
+```
+
+Modifique o `makefile` para esse:
+
+```bash
+all: lexico.l sintatico.y
+	clear
+	flex -i lexico.l
+	bison -d sintatico.y
+	gcc lex.yy.c sintatico.tab.c -o rush -lm
+	./rush
 ```
 
 ### Execução
